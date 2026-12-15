@@ -1,61 +1,53 @@
-# Python SSH Honeypot & Threat Monitoring
+# Python SSH Honeypot
 
-A beginner-friendly cybersecurity portfolio project that simulates an SSH-style login service on localhost, records connection and login events, detects repeated activity, and visualises security telemetry.
+A small cybersecurity project I built to learn how honeypots work and practise Python networking. It runs a local TCP service that imitates a simple SSH-style login prompt, records the usernames sent to it, flags repeated attempts, and produces a basic activity dashboard.
 
-> **Scope and safety:** This is an SSH-inspired TCP simulation, not a real SSH implementation. It is intended for local, controlled testing and binds to `127.0.0.1` by default. It does not authenticate users, collect passwords, execute commands, or expose a service to the public internet.
+This is a learning project, not a real SSH server or a production honeypot.
 
-## Project goals
+## What it does
 
-- Learn Python socket programming and TCP client/server communication.
-- Handle multiple test connections using threads.
-- Record structured security events as JSON Lines.
-- Apply simple, configurable time-window detection rules.
-- Analyse events and create a Matplotlib dashboard.
-- Add automated tests and document design decisions.
+- Listens for connections on `127.0.0.1:2222` by default.
+- Handles each client connection in a separate thread.
+- Records connection, login-attempt, alert, and disconnect events in JSON Lines format.
+- Checks for repeated login activity within a time window.
+- Summarises recorded events and plots basic charts with Matplotlib.
 
-## Planned structure
+The current prototype records submitted usernames only. It does not request or store passwords, authenticate users, execute commands, or provide an interactive shell.
 
-```text
-python-ssh-honeypot/
-├── honeypot/              # Server, logging, detection and analytics modules
-├── tests/                 # Automated tests
-├── data/                  # Sanitised sample events only
-├── screenshots/           # Dashboard and test evidence
-├── docs/                  # Architecture and design notes
-├── run.py
-├── requirements.txt
-├── .gitignore
-└── README.md
-```
+## How the detection works
 
-The structure will be populated incrementally as the implementation is refactored and tested.
+The prototype currently has two simple rules:
 
-## Current status
+- **Rapid attempts:** flag a source IP when it makes three login attempts within 60 seconds.
+- **Repeated username:** flag a source IP when the same username is submitted three times within that window.
 
-- [x] Local TCP honeypot prototype
-- [x] Concurrent connection handling prototype
-- [x] JSON Lines event logging
-- [x] Basic time-window detection prototype
-- [x] Initial Matplotlib dashboard
-- [ ] Modular project architecture
-- [ ] Automated unit and integration tests
-- [ ] Refined alert lifecycle and configuration
-- [ ] Final documentation and screenshots
+These are deliberately basic demonstration rules. They show how event data can be collected and inspected; they should not be treated as a reliable way to identify real attacks.
 
-## Requirements
+## Project status
 
-- Python 3.10 or later (the implementation will be verified against the version used during development)
-- Windows, macOS or Linux
-- Matplotlib for dashboard generation
+This repository is being built in stages. The first local prototype and manual tests have been run on Windows using Python. The code still needs to be reorganised, tested automatically, and documented more fully before it should be considered a finished portfolio project.
 
-## Safety and privacy
+Planned work:
 
-Run only in an environment you own or are authorised to test. Keep the service bound to localhost unless you have deliberately designed and secured an isolated lab. Do not commit real credentials, personal data, private IP intelligence, or unredacted logs. The current prototype records usernames only and should use synthetic test data in the public repository.
+- Split the server, event logging, detection, and analytics into separate modules.
+- Add automated tests for the detection rules and connection handling.
+- Improve dashboard labels and alert summaries.
+- Add setup instructions and example data that contains no personal or real-world activity.
 
-## Development
+## Safety and scope
 
-Setup and run instructions will be added after the code has been reorganised into modules and dependencies have been verified.
+The server binds to `127.0.0.1`, so it is intended for testing on the same computer. Keep it local unless you have deliberately set up an isolated lab and understand the risks of exposing a service.
 
-## Learning outcomes
+The service uses TCP sockets and an SSH-inspired prompt. It does **not** implement the SSH protocol. Do not use it to collect real credentials or expose it to the public internet.
 
-This project demonstrates introductory Python networking, concurrency, structured logging, rule-based detection, data analysis, visualisation, and software testing. It is a learning prototype, not a production security product.
+Before publishing logs, use synthetic test data only. Do not commit passwords, tokens, personal information, or unredacted activity logs.
+
+## Current tools
+
+- Python (standard library for sockets, threading, JSON and timestamps)
+- Matplotlib for charts
+- PowerShell and Visual Studio Code on Windows
+
+## Running the current prototype
+
+The development version is still being reorganised. The run instructions will be updated once the final folder structure and dependencies have been settled.
